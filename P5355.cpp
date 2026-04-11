@@ -80,7 +80,7 @@ signed main()
     for (int i = 1; i <= n; i++)
         cin >> a[i];
     len = sqrt(n);
-    for (int i = 1; i < m; i++)
+    for (int i = 1; i <= m; i++)
     {
         cin >> op >> l >> r >> x;
         if (op == 4 && x < len)
