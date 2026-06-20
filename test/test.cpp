@@ -1,57 +1,56 @@
 /*
  * @FilePath: \c++\test\test.cpp
- * @Author: mRT_Partisan
+ * @Author: WRT_Partisan
  * @Date: 2024-10-20 12:35:01
  */
 #include <bits/stdc++.h>
 using namespace std;
-int n, m, fx[8] = {-1, -1, -1, 0, 0, 1, 1, 1}, fy[8] = {-1, 0, 1, -1, 1, -1, 0, 1};
-queue<pair<int, int>> q;
+#define int long long
+
+int t, a, b, x, y, ans;
+
 signed main()
 {
-    cin.tie(0)->sync_with_stdio(false);
-    cin >> n >> m;
-    vector<string> s(n);
-    for (int i = 0; i < n; i++)
-        cin >> s[i];
-    vector<vector<int>> a(n, vector<int>(m, -1));
-    bool opw = 0, opb = 0;
-    for (int i = 0; i < n; i++)
+    cin.tie(0)->sync_with_stdio(0);
+    cin >> t;
+    while (t--)
     {
-        for (int j = 0; j < m; j++)
-        {
-            if (s[i][j] == '#')
-                opb = 1, a[i][j] = 0, q.push({i, j});
-            else
-                opw = 1;
+        cin >> a >> b >> x >> y;
+        // 取绝对值得到曼哈顿距离分量
+        int dx = abs(x), dy = abs(y);
+        
+        // 修改开始：新算法
+        // 确保 A <= B，否则交换坐标和成本
+        if (a > b) {
+            swap(a, b);
+            swap(dx, dy);
         }
-    }
-    if (!opb || !opw)
-    {
-        for (int i = 0; i < n; i++)
-        {
-            for (int j = 0; j < n; j++)
-                cout << '.';
-            cout << '\n';
+        
+        if (a == b) {
+            // 成本相等时直接曼哈顿距离乘以 a
+            ans = (dx + dy) * a;
+        } else {
+            int S = dx + dy;  // 最小步数
+            // 候选 N1：使 ceil(N/2) >= dx 的最小 N（与 S 同奇偶）
+            int N1 = max(S, 2 * dx - 1);
+            if ((N1 & 1) != (S & 1)) N1++;
+            // 候选 N2：使 floor(N/2) >= dy 的最小 N（与 S 同奇偶）
+            int N2 = max(S, 2 * dy);
+            if ((N2 & 1) != (S & 1)) N2++;
+            
+            // 计算给定总步数 N 的最小成本
+            auto cost = [&](int N) -> int {
+                int O = (N + 1) / 2; // 奇数步个数
+                int E = N / 2;       // 偶数步个数
+                int used = min(dx, O) + min(dy, E);
+                return N * a + (b - a) * (S - used);
+            };
+            
+            ans = min({cost(S), cost(N1), cost(N2)});
         }
-        return 0;
-    }
-    while (!q.empty())
-    {
-        auto [x, y] = q.front();
-        q.pop();
-        for (int i = 0; i < 8; i++)
-        {
-            int nx = x + fx[i], ny = y + fy[i];
-            if (nx >= 0 && nx < n && ny >= 0 && ny < m && a[nx][ny] == -1)
-                a[nx][ny] = a[x][y] + 1, q.push({nx, ny});
-        }
-    }
-    for (int i = 0; i < n; i++)
-    {
-        for (int j = 0; j < m; j++)
-            cout << (a[i][j] % 2 == 0 ? '#' : '.');
-        cout << '\n';
+        // 修改结束
+        
+        cout << ans << "\n";
     }
     return 0;
 }
