@@ -6,34 +6,72 @@
 #include <bits/stdc++.h>
 using namespace std;
 #define int long long
-int n, a[300005], op, l, r, c, sum[300005], pos[300005], len;
-int lt(int x) { return (pos[x] - 1) * len + 1; }
-int rt(int x) { return min(n, pos[x] * len); }
-void change(int x, int k) { a[x] += k, sum[pos[x]] += k; }
+int n, a[300005], op, l, r, x, s[300005], tag[300005], len, p[300005];
+int lt(int x) { return (p[x] - 1) * len + 1; }
+int rt(int x) { return min(n, p[x] * len); }
+void change(int x, int u) { a[x] += u, s[p[x]] += u; }
 void init()
 {
     len = sqrt(n);
     for (int i = 1; i <= n; i++)
-        pos[i] = (i - 1) / len + 1;
+        p[i] = (i - 1) / len + 1;
     for (int i = 1; i <= n; i++)
-        sum[pos[i]] += a[i];
+        s[p[i]] += a[i];
+}
+void pushdown(int x)
+{
+    for (int i = lt(x); i <= rt(x); i++)
+        change(i, tag[p[x]]);
+    tag[p[x]] = 0;
+}
+void update(int l, int r, int x)
+{
+    if (p[l] == p[r])
+    {
+        for (int i = l; i <= r; i++)
+            change(i, x);
+        return;
+    }
+    for (int i = l; i <= rt(l); i++)
+        change(i, x);
+    for (int i = p[l] + 1; i <= p[r] - 1; i++)
+        tag[i] += x;
+    for (int i = lt(r); i <= r; i++)
+        change(i, x);
 }
 int ask(int l, int r)
 {
-    if (pos[l] == pos[r])
-        return accumulate(a + l + 1, a + r + 1, 0);
-    return accumulate(a + l + 1, a + rt(l) + 1, 0) + accumulate(sum + pos[l] + 2, sum + pos[r], 0) + accumulate(a + lt(r) + 1, a + r + 1, 0);
+    int res = 0;
+    if (p[l] == p[r])
+    {
+        pushdown(l);
+        for (int i = l; i <= r; i++)
+            res += a[i];
+        return res;
+    }
+    pushdown(l), pushdown(r);
+    for (int i = l; i <= rt(l); i++)
+        res += a[i];
+    for (int i = p[l] + 1; i <= p[r] - 1; i++)
+        res += s[i] + tag[i] * len;
+    for (int i = lt(r); i <= r; i++)
+        res += a[i];
+    return res;
 }
 signed main()
 {
     cin.tie(0)->sync_with_stdio(0);
     cin >> n;
     for (int i = 1; i <= n; i++)
-        cin >> a[i], a[i] += a[i - 1];
+        cin >> a[i];
     init();
-    for (int _ = 1; _ <= n; _++)
+    for (int i = 1; i <= n; i++)
     {
-        cin >> op >> l >> r >> c;
+        cin >> op >> l >> r >> x;
+        if (op)
+            cout << ask(r, r) << "\n";
+        else
+            update(l, r, x);
     }
     return 0;
 }

@@ -1,56 +1,35 @@
 /*
  * @FilePath: \c++\test\test.cpp
  * @Author: WRT_Partisan
- * @Date: 2024-10-20 12:35:01
+ * @Date: 2026-06-20 19:34:05
  */
 #include <bits/stdc++.h>
 using namespace std;
 #define int long long
-
-int t, a, b, x, y, ans;
-
+int n, u, v, sz[1000005], sum[1000005], ans[1000005];
+vector<int> mp[1000005];
+void dfs(int x, int f)
+{
+    sz[x] = 1;
+    for (auto i : mp[x])
+        if (i != f)
+            dfs(i, x), sz[x] += sz[i], sum[x] += sum[i] + sz[i];
+}
+void magic(int u, int v) { sz[u] -= sz[v], sum[u] -= sum[v] + sz[v], sz[v] += sz[u], sum[v] += sum[u] + sz[u]; }
+void dp(int x, int f)
+{
+    ans[x] = sum[x];
+    for (auto i : mp[x])
+        if (i != f)
+            magic(x, i), dp(i, x), magic(i, x);
+}
 signed main()
 {
     cin.tie(0)->sync_with_stdio(0);
-    cin >> t;
-    while (t--)
-    {
-        cin >> a >> b >> x >> y;
-        // 取绝对值得到曼哈顿距离分量
-        int dx = abs(x), dy = abs(y);
-        
-        // 修改开始：新算法
-        // 确保 A <= B，否则交换坐标和成本
-        if (a > b) {
-            swap(a, b);
-            swap(dx, dy);
-        }
-        
-        if (a == b) {
-            // 成本相等时直接曼哈顿距离乘以 a
-            ans = (dx + dy) * a;
-        } else {
-            int S = dx + dy;  // 最小步数
-            // 候选 N1：使 ceil(N/2) >= dx 的最小 N（与 S 同奇偶）
-            int N1 = max(S, 2 * dx - 1);
-            if ((N1 & 1) != (S & 1)) N1++;
-            // 候选 N2：使 floor(N/2) >= dy 的最小 N（与 S 同奇偶）
-            int N2 = max(S, 2 * dy);
-            if ((N2 & 1) != (S & 1)) N2++;
-            
-            // 计算给定总步数 N 的最小成本
-            auto cost = [&](int N) -> int {
-                int O = (N + 1) / 2; // 奇数步个数
-                int E = N / 2;       // 偶数步个数
-                int used = min(dx, O) + min(dy, E);
-                return N * a + (b - a) * (S - used);
-            };
-            
-            ans = min({cost(S), cost(N1), cost(N2)});
-        }
-        // 修改结束
-        
-        cout << ans << "\n";
-    }
+    cin >> n;
+    for (int i = 1; i < n; i++)
+        cin >> u >> v, mp[u].push_back(v), mp[v].push_back(u);
+    dfs(1, 0), dp(1, 0);
+    cout << max_element(ans + 1, ans + n + 1) - ans;
     return 0;
 }
