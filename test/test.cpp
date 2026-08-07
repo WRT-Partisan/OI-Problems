@@ -1,35 +1,87 @@
 /*
  * @FilePath: \c++\test\test.cpp
  * @Author: WRT_Partisan
- * @Date: 2026-06-20 19:34:05
+ * @Date: 2024-10-20 12:35:01
  */
 #include <bits/stdc++.h>
 using namespace std;
-#define int long long
-int n, u, v, sz[1000005], sum[1000005], ans[1000005];
-vector<int> mp[1000005];
-void dfs(int x, int f)
+constexpr int mod = 1'000'000'007;
+int n, c[1'000'005], d[1'000'005], f[1'000'005]; // c[x]:B到达节点x的概率
+vector<int> v[1'000'005];
+bool lefson[1'000'005];
+long long inv(long long x)
 {
-    sz[x] = 1;
-    for (auto i : mp[x])
-        if (i != f)
-            dfs(i, x), sz[x] += sz[i], sum[x] += sum[i] + sz[i];
+    long long ret = 1ll;
+    for (int i = mod - 2; i; i >>= 1)
+    {
+        if (i & 1)
+            ret = ret * x % mod;
+        x = x * x % mod;
+    }
+    return ret;
 }
-void magic(int u, int v) { sz[u] -= sz[v], sum[u] -= sum[v] + sz[v], sz[v] += sz[u], sum[v] += sum[u] + sz[u]; }
-void dp(int x, int f)
+void dfs(int x, int las)
 {
-    ans[x] = sum[x];
-    for (auto i : mp[x])
-        if (i != f)
-            magic(x, i), dp(i, x), magic(i, x);
+    int sons = 0;
+    for (int i : v[x])
+        if (i != las)
+            ++sons;
+    for (int i : v[x])
+        if (i != las)
+        {
+            f[i] = x, d[i] = d[x] + 1;
+            c[i] = c[x] * inv(sons) % mod;
+            if (v[i].size() == 1u)
+                lefson[x] = 1;
+            dfs(i, x);
+        }
 }
-signed main()
+long long bfs(int S)
 {
-    cin.tie(0)->sync_with_stdio(0);
+    long long ret = 0ll;
+    vector<int> now; // now:当前层节点集合
+    vector<int> nxt; // nxt:下一层节点集合
+    now.push_back(S);
+    while (!now.empty())
+    {
+        int lef = 0; // 记录当前深度的节点中,有叶子节点的节点数
+        for (int i : now)
+            if (lefson[i])
+                ++lef;
+        if (lef >= 2)
+        { // 递归到 now 中的每个节点
+            for (int i : now)
+                if (v[i].size() != 1u)
+                    ret = (ret + c[i]) % mod;
+            for (int i : now)
+                ret = (ret + bfs(i)) % mod;
+            break;
+        }
+        nxt.clear();
+        for (int i : now)
+            for (int j : v[i])
+                if (f[j] == i)
+                    nxt.push_back(j);
+        swap(nxt, now);
+    }
+    return ret;
+}
+int main()
+{
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    cout.tie(0);
     cin >> n;
-    for (int i = 1; i < n; i++)
-        cin >> u >> v, mp[u].push_back(v), mp[v].push_back(u);
-    dfs(1, 0), dp(1, 0);
-    cout << max_element(ans + 1, ans + n + 1) - ans;
+    for (int i = 1; i <= n - 1; i++)
+    {
+        static int x, y;
+        cin >> x >> y;
+        v[x].push_back(y);
+        v[y].push_back(x);
+    }
+    c[1] = 1, dfs(1, 0);
+    long long ans = bfs(1);
+    ans = (ans % mod + mod) % mod;
+    cout << ans << '\n';
     return 0;
 }
