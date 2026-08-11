@@ -12,12 +12,13 @@ struct Node
     int x, y;
 } a[505];
 int n, k, dp[505][105], ans;
-bool cmp(Node x, Node y) { return x.x < y.x; }
+bool cmp(Node x, Node y) { return x.x < y.x || (x.x == y.x && x.y < y.y); }
 signed main()
 {
-    scanf("%lld%lld", &n, &k);
+    cin.tie(0)->sync_with_stdio(0);
+    cin >> n >> k;
     for (int i = 1; i <= n; i++)
-        scanf("%lld%lld", &a[i].x, &a[i].y);
+        cin >> a[i].x >> a[i].y;
     sort(a + 1, a + n + 1, cmp);
     for (int i = 1; i <= n; i++)
         for (int j = 0; j <= k; j++)
@@ -34,8 +35,8 @@ signed main()
         }
     }
     for (int i = 1; i <= n; i++)
-        ans = max(ans, dp[i][k]);
-    printf("%lld", ans);
-
+        for (int j = 0; j <= k; j++)
+            ans = max(ans, dp[i][j] + k - j);
+    cout << ans;
     return 0;
 }

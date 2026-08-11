@@ -6,45 +6,46 @@
 #include <bits/stdc++.h>
 using namespace std;
 #define int long long
-typedef unsigned long long ull;
+#define N 500005
+int n, m, a[N], op, x, y;
 #define mid ((l + r) >> 1)
-int n, m, a[500005], op, x, y;
-struct SegT
+struct Seg_tree
 {
-    int s[4000005];
-    void pushup(int x) { s[x] = s[x << 1] + s[x << 1 | 1]; }
+    int s[N << 2];
+    void pushup(int x) { s[x] = s[x << 1] ? s[x << 1 | 1]; }
+    // 建树
     void build(int x, int l, int r)
     {
         if (l == r)
-        {
-            s[x] = a[l];
-            return;
-        }
+            return s[x] = /* s 初始值，即原下标为 l 的值 */, void();
         build(x << 1, l, mid);
         build(x << 1 | 1, mid + 1, r);
         pushup(x);
     }
-    int ask(int x, int l, int r, int ql, int qr)
+    // 区间查询
+    int query(int x, int l, int r, int ql, int qr)
     {
         if (ql <= l && r <= qr)
             return s[x];
-        int res = 0;
+        int res = ?;
         if (ql <= mid)
-            res += ask(x << 1, l, mid, ql, qr);
+            res ?= query(x << 1, l, mid, ql, qr);
         if (mid < qr)
-            res += ask(x << 1 | 1, mid + 1, r, ql, qr);
+            res ?= query(x << 1 | 1, mid + 1, r, ql, qr);
         return res;
     }
-    void update(int x, int l, int r, int p, int u)
+    // 单点修改
+    void modify(int x, int l, int r, int p, int u)
     {
-        if (l == r && l == p)
-            s[x] += u;
-        else if (p <= mid)
-            update(x << 1, l, mid, p, u), pushup(x);
+        if (l == r)
+            return s[x] ?= u, void();
+        if (p <= mid)
+            modify(x << 1, l, mid, p, u);
         else
-            update(x << 1 | 1, mid + 1, r, p, u), pushup(x);
+            modify(x << 1 | 1, mid + 1, r, p, u);
+        pushup(x);
     }
-} tree;
+};
 signed main()
 {
     cin.tie(0)->sync_with_stdio(0);
@@ -56,9 +57,9 @@ signed main()
     {
         cin >> op >> x >> y;
         if (op == 1)
-            tree.update(1, 1, n, x, y);
+            tree.modify(1, 1, n, x, y);
         else if (op == 2)
-            cout << tree.ask(1, 1, n, x, y) << "\n";
+            cout << tree.query(1, 1, n, x, y) << "\n";
     }
     return 0;
 }

@@ -5,9 +5,7 @@
  */
 #include <bits/stdc++.h>
 using namespace std;
-#define int long long
-int n, a[200005], ans;
-mt19937_64 rnd(time(0));
+int n, a[200005], ans, b[200005], nt;
 signed main()
 {
     cin.tie(0)->sync_with_stdio(0);
@@ -15,18 +13,21 @@ signed main()
     for (int i = 1; i <= n; i++)
         cin >> a[i];
     sort(a + 1, a + n + 1);
-    for (int k = 1; k <= n; k++)
+    for (int k = n; k >= 1; k--)
     {
+        if (ans >= a[k] - 1)
+            break;
+        nt = 0;
         for (int i = 1; i <= n; i++)
+            if (i != k)
+                b[++nt] = a[i] % a[k];
+        sort(b + 1, b + nt + 1);
+        for (int i = 1; i < nt; i++)
         {
-            if (i == k)
-                continue;
-            for (int j = i + 1; j <= n; j++)
-            {
-                if (j == k)
-                    continue;
-                ans = max(ans, (a[i] + a[j]) % a[k]);
-            }
+            int it = lower_bound(b + i + 1, b + nt + 1, a[k] - b[i]) - b - 1;
+            if (it > i && it <= nt)
+                ans = max(ans, (b[i] + b[it]) % a[k]);
+            ans = max(ans, (b[i] + b[nt]) % a[k]);
         }
     }
     cout << ans;
