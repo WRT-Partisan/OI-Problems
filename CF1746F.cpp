@@ -1,7 +1,7 @@
 /*
  * @FilePath: \c++\CF1746F.cpp
  * @Author: WRT_Partisan
- * @Date: 2026-01-22 16:15:00
+ * @Date: 2026-01-22 16:15:01
  */
 #include <bits/stdc++.h>
 using namespace std;
