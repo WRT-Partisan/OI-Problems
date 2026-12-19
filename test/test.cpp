@@ -6,55 +6,36 @@
 #include <bits/stdc++.h>
 using namespace std;
 #define int long long
-ifstream fin("matrix.in");
-ofstream fout("matrix.out");
-constexpr int INF=0x3f3f3f3f3f3f3f3f;
-struct Node{
-    int x,y,s;
-    inline bool operator <(const Node&a)const{return this->s>a.s;}
-};
-int n,m,a[505][505],d[505][505],fx[4]={-1,0,1,0},fy[4]={0,1,0,-1};
-char c;
-priority_queue<Node> q;
+#define N 50
+#define mid ((l + r) >> 1)
+struct Node
+{
+    /* 所要维护的信息 */
+} val[N], ori[N];
+bool cmp1(Node x, Node y) {} // 原始顺序
+bool cmp2(Node x, Node y) {} // 计算顺序
+void cdq(int l, int r)
+{
+    if (l > r)
+        return;
+    cdq(l, mid);
+    sort(val + l, val + mid, cmp2);
+    sort(val + mid, val + r, cmp2);
+    int p = l;
+    for (int i = mid; i < r; i++)
+    {
+        for (; p < mid && /* 对应偏序满足 */; p++) /* 数据更新 */
+            ;
+        // [l,p) 向 i 贡献（查询数据结构，前缀还是后缀根据题目要求）
+    }
+    for (int i = l; i < p; i++) /* 数据还原 */
+        ;
+    copy(ori + l, ori + r, val + l);
+    cdq(mid, r);
+    return;
+} // 计算 [l,r) 的情况，注意左闭右开
 signed main()
 {
-    fin>>n>>m;
-    for (int i=1;i<=n;i++)
-    {
-        for (int j=1;j<=m;j++)
-        {
-            fin>>c;
-            if (c=='X')a[i][j]=-1;
-            else if (c=='N')a[i][j]=0;
-            else if (c=='E')a[i][j]=1;
-            else if (c=='S')a[i][j]=2;
-            else if (c=='W')a[i][j]=3;
-        }
-    }
-    memset(d,0x3f,sizeof(d));
-    d[1][1]=0,q.push({1,1,0});
-    while (!q.empty())
-    {
-        Node t=q.top();
-        q.pop();
-        int x=t.x,y=t.y;
-        if (x==n && y==m)break;
-        if (a[x][y]==-1)continue;
-        for (int tmp=a[x][y],i=0;i<4;i++,tmp=(tmp+1)%4)
-        {
-            int tx=x+fx[tmp],ty=y+fy[tmp];
-            if (tx<1 || tx>n || ty<1 || ty>m)continue;
-            if (d[tx][ty]<=d[x][y]+i)continue;
-            d[tx][ty]=d[x][y]+i,q.push({tx,ty,d[tx][ty]});
-        }
-    }
-    fout << (d[n][m]==INF?-1ll:d[n][m]);
+    cin.tie(0)->sync_with_stdio(0);
     return 0;
 }
-/*
--1:none,X
-0:up,N
-1:right,E
-2:down,S
-3:left,W
-*/

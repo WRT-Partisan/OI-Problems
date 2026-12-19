@@ -6,33 +6,32 @@
 #include <bits/stdc++.h>
 using namespace std;
 #define int long long
-typedef unsigned long long ull;
-int n, op, x;
-queue<int> q;
+int n, op, x, q[100005], lt = 1, rt;
 signed main()
 {
-    scanf("%lld", &n);
+    cin.tie(0)->sync_with_stdio(0);
+    cin >> n;
     while (n--)
     {
-        scanf("%lld", &op);
+        cin >> op;
         if (op == 1)
-            scanf("%lld", &x), q.push(x);
+            cin >> x, q[++rt] = x;
         else if (op == 2)
         {
-            if (q.empty())
-                printf("ERR_CANNOT_POP\n");
+            if (lt > rt)
+                cout << "ERR_CANNOT_POP\n";
             else
-                q.pop();
+                lt++;
         }
         else if (op == 3)
         {
-            if (q.empty())
-                printf("ERR_CANNOT_QUERY\n");
+            if (lt > rt)
+                cout << "ERR_CANNOT_QUERY\n";
             else
-                printf("%lld\n", q.front());
+                cout << q[lt] << "\n";
         }
-        else if (op == 4)
-            printf("%lld\n", (int)(q.size()));
+        else
+            cout << rt - lt + 1 << "\n";
     }
     return 0;
 }
